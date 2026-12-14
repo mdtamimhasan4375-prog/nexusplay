@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Library — NexusPlay</title><meta name="description" content="NexusPlay — 2,400+ games, tournaments, community and your library everywhere.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section><div class="wrap"><h2>My Library</h2><p class="muted" style="margin-bottom:24px">Everything you own, ready to install and play. Cloud saves keep your progress on every device.</p>
+<div class="toolbar"><input type="search" id="q" placeholder="🔍 Search your library…">
+<select id="filter"><option value="all">All games</option><option value="installed">Installed</option><option value="fav">Favourites</option></select></div>
+<div id="libGrid" class="grid"></div><div id="emptyLib"></div>
+<h2 style="margin:44px 0 18px">♥ Your wishlist</h2><div id="wishGrid" class="grid"></div><p id="emptyWish" class="muted"></p>
+</div></section>
+<div class="modal" id="playModal"><div class="modalbox center"><img id="playImg" style="border-radius:14px;height:200px;width:100%;object-fit:cover" alt="">
+<h3 id="playTitle" style="margin:16px 0 6px"></h3><p class="muted" id="playStatus">Launching…</p>
+<div class="progress"><i id="playBar" style="width:0%"></i></div>
+<button class="btn ghost" onclick="closePlay()" style="margin-top:14px">Close</button></div></div>
+
+<script src="data.js"></script><script src="app.js"></script><script>mount("Library");
+if(!store.get('seeded',false)){store.set('library',['legendsarena','dungeonbyte','pixelharvest']);store.set('seeded',true)}
+let playTimer;
+function renderLib(){const q=$('#q').value.toLowerCase(),f=$('#filter').value;
+ const installed=store.get('installed',[]),favs=store.get('favs',[]);
+ let list=library().map(id=>GAMES.find(g=>g.id===id)).filter(Boolean)
+  .filter(g=>g.title.toLowerCase().includes(q)&&(f==='all'||(f==='installed'?installed.includes(g.id):favs.includes(g.id))));
+ $('#libGrid').innerHTML=list.map(g=>`<article class="card"><img class="thumb" src="${g.img}" alt=""><div class="body">
+ <span class="genre">${g.genre}</span><h3>${g.title}</h3>
+ <div class="meta"><span>${installed.includes(g.id)?'💾 Installed':'☁ In cloud'}</span><span>⏱ ${store.get('hours_'+g.id,(Math.random()*40+2).toFixed(0))}h played</span></div>
+ <div class="actions"><button class="btn cyan" onclick="play('${g.id}')">▶ Play</button>
+ <button class="wish ${favs.includes(g.id)?'on':''}" onclick="toggleFav('${g.id}')" aria-label="Favourite">★</button>
+ ${installed.includes(g.id)?'':`<button class="wish" onclick="install('${g.id}')" aria-label="Install">⬇</button>`}</div></div></article>`).join('');
+ $('#emptyLib').innerHTML=list.length?'':`<div class="card center" style="padding:46px"><h3>No games here yet</h3><p class="muted" style="margin:8px 0 16px">Claim a free game or grab a Winter Sale deal.</p><a class="btn" href="store.html">Browse the Store</a></div>`;
+ const w=wishlist().map(id=>GAMES.find(g=>g.id===id)).filter(Boolean);
+ $('#wishGrid').innerHTML=w.map(gameCard).join('');
+ $('#emptyWish').textContent=w.length?'':'Nothing wishlisted yet — tap ♥ on any game to save it here.'}
+function toggleFav(id){let f=store.get('favs',[]);f=f.includes(id)?f.filter(x=>x!==id):[...f,id];store.set('favs',f);renderLib()}
+function install(id){const g=GAMES.find(x=>x.id===id);toast('⬇ Installing '+g.title+'…');
+ setTimeout(()=>{const i=store.get('installed',[]);if(!i.includes(id))i.push(id);store.set('installed',i);toast('✅ '+g.title+' installed and ready');renderLib()},1400)}
+function play(id){const g=GAMES.find(x=>x.id===id);$('#playImg').src=g.img;$('#playTitle').textContent=g.title;
+ $('#playModal').classList.add('open');let p=0;$('#playStatus').textContent='Syncing cloud save…';
+ clearInterval(playTimer);playTimer=setInterval(()=>{p+=20;$('#playBar').style.width=p+'%';
+  if(p>=60)$('#playStatus').textContent='Loading world…';
+  if(p>=100){clearInterval(playTimer);$('#playStatus').textContent='🎮 You are in! Session recorded to your profile.';
+   store.set('hours_'+id,+store.get('hours_'+id,5)+1);addXP(30)}},420)}
+function closePlay(){clearInterval(playTimer);$('#playModal').classList.remove('open');renderLib()}
+['q','filter'].forEach(id=>$('#'+id).addEventListener('input',renderLib));renderLib();
+</script></body></html>

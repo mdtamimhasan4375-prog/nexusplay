@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FAQ — NexusPlay</title><meta name="description" content="NexusPlay — 2,400+ games, tournaments, community and your library everywhere.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section><div class="wrap" style="max-width:820px"><h2>Frequently Asked Questions</h2><p class="muted" style="margin-bottom:26px">Everything players ask us most.</p>
+<div id="faqs"></div><p class="center muted" style="margin-top:26px">Still stuck? <a href="contact.html" style="color:var(--accent2);font-weight:700">Contact support →</a></p>
+</div></section>
+
+<script src="data.js"></script><script src="app.js"></script><script>mount("");
+const FAQS=[['How do I buy a game?','Add it to your cart, check out with card, bKash, Nagad or your NexusPlay Wallet, and it appears in your Library instantly — no codes, no waiting.'],
+['What is NexusPlay+?','Our membership: a free game every Friday, double XP weekends, exclusive tournament entries and priority support. First month $4.99, cancel anytime from your dashboard.'],
+['Can I get a refund?','Yes — within 14 days of purchase if you have played under two hours, refunds are automatic from your order history.'],
+['How do tournaments pay out?','Prize money is credited to your NexusPlay Wallet within 7 days of the final. Withdraw to bank or mobile banking anytime.'],
+['Do my saves follow me between devices?','Every NexusPlay title supports cloud saves. Start on PC, continue on console or handheld — your progress, achievements and settings come with you.'],
+['Is NexusPlay free to join?','Completely. Create an account, claim free-to-play titles like Legends Arena, enter free tournaments and earn XP from day one.']];
+$('#faqs').innerHTML=FAQS.map(([q,a])=>`<div class="faq-item"><button onclick="this.parentElement.classList.toggle('open')">${q}<span>▾</span></button><div class="ans">${a}</div></div>`).join('');
+</script></body></html>

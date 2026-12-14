@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log In — NexusPlay</title><meta name="description" content="NexusPlay — 2,400+ games, tournaments, community and your library everywhere.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section><div class="formcard"><div class="center"><a class="logo" href="index.html">NEXUS<span>PLAY</span></a>
+<h2 style="margin-top:14px">Welcome back, player</h2><p class="muted">Your library and ranked ladder missed you.</p></div>
+<label>Email</label><input id="email" type="email" placeholder="you@example.com">
+<label>Password</label><input id="pw" type="password" placeholder="Your password">
+<p class="err" id="err"></p><button class="btn" onclick="login()">Log In</button>
+<p class="center muted" style="margin-top:16px"><a href="forgot.html" style="color:var(--accent2)">Forgot password?</a> · New here? <a href="signup.html" style="color:var(--accent2);font-weight:700">Join free</a></p>
+</div></section>
+
+<script src="data.js"></script><script src="app.js"></script><script>mount("");
+async function login(){const e=$('#email').value.trim().toLowerCase(),p=$('#pw').value;
+ const acc=store.get('accounts',{})[e];
+ if(!acc){$('#err').textContent='No account with that email yet — join free in seconds.';return}
+ if(await hashPw(p,acc.salt)!==acc.hash){$('#err').textContent='Wrong password. Try again or reset it below.';return}
+ store.set('session',{name:acc.name,email:e});toast('👋 Welcome back, '+acc.name.split(' ')[0]+'!');
+ setTimeout(()=>location.href='dashboard.html',700)}
+</script></body></html>

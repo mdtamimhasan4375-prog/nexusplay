@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>News — NexusPlay</title><meta name="description" content="NexusPlay — 2,400+ games, tournaments, community and your library everywhere.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section><div class="wrap"><h2>NexusPlay News</h2><p class="muted" style="margin-bottom:26px">Patch notes, esports results and everything dropping this season.</p>
+<div class="grid" id="grid"></div></div></section>
+
+<script src="data.js"></script><script src="app.js"></script><script>mount("Community");
+$('#grid').innerHTML=NEWS.map(n=>`<article class="card"><img class="thumb" src="${n.img}" alt=""><div class="body">
+<span class="genre">${n.tag} · ${n.date}</span><h3>${n.title}</h3><p>${n.body}</p>
+<div class="actions"><button class="btn ghost" onclick="toast('📰 Full story saved to your reading list')">Read & Save</button></div></div></article>`).join('');
+</script></body></html>

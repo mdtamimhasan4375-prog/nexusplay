@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Store — NexusPlay</title><meta name="description" content="NexusPlay — 2,400+ games, tournaments, community and your library everywhere.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section><div class="wrap"><h2>Game Store</h2><p class="muted" style="margin-bottom:26px">Winter Sale ends 2 January — up to 50% off, plus a free game every Friday for NexusPlay+ members.</p>
+<div class="toolbar"><input type="search" id="q" placeholder="🔍 Search games, studios…">
+<select id="sort"><option value="pop">Most popular</option><option value="rating">Highest rated</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="new">Newest first</option></select>
+<select id="price"><option value="all">Any price</option><option value="free">Free</option><option value="15">Under $15</option><option value="25">Under $25</option></select></div>
+<div class="chips" id="genres"></div><p class="muted" id="count" style="margin-bottom:16px"></p>
+<div class="grid" id="grid"></div><p id="empty" class="center muted" style="display:none;padding:40px">No games match that search. Try another genre or clear the filters.</p>
+</div></section>
+
+<script src="data.js"></script><script src="app.js"></script><script>mount("Store");
+let genre='All';const genres=['All',...new Set(GAMES.map(g=>g.genre))];
+$('#genres').innerHTML=genres.map(g=>`<button class="chip ${g==='All'?'on':''}" onclick="setGenre('${g}',this)">${g}</button>`).join('');
+function setGenre(g,el){genre=g;$$('#genres .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');render()}
+function render(){const q=$('#q').value.toLowerCase(),s=$('#sort').value,p=$('#price').value;
+ let list=GAMES.filter(g=>(genre==='All'||g.genre===genre)&&(g.title+' '+g.dev).toLowerCase().includes(q)&&(p==='all'||(p==='free'?g.price===0:g.price<=+p&&g.price>0)));
+ list.sort((a,b)=>s==='pop'?b.players-a.players:s==='rating'?b.rating-a.rating:s==='low'?a.price-b.price:s==='high'?b.price-a.price:b.year-a.year);
+ $('#grid').innerHTML=list.map(gameCard).join('');$('#count').textContent=list.length+' games';$('#empty').style.display=list.length?'none':'block'}
+['q','sort','price'].forEach(id=>$('#'+id).addEventListener('input',render));render();
+</script></body></html>

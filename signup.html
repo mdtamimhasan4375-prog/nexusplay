@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Join Free — NexusPlay</title><meta name="description" content="NexusPlay — 2,400+ games, tournaments, community and your library everywhere.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section><div class="formcard"><div class="center"><a class="logo" href="index.html">NEXUS<span>PLAY</span></a>
+<h2 style="margin-top:14px">Create your free account</h2><p class="muted">Free games, tournaments and XP from day one.</p></div>
+<label>Player name</label><input id="name" placeholder="e.g. ShadowFoxBD">
+<label>Email</label><input id="email" type="email" placeholder="you@example.com">
+<label>Password</label><input id="pw" type="password" placeholder="At least 8 characters">
+<label>Confirm password</label><input id="pw2" type="password" placeholder="Repeat your password">
+<p class="err" id="err"></p><button class="btn" onclick="signup()">Join NexusPlay Free</button>
+<p class="center muted" style="margin-top:16px">Already a player? <a href="login.html" style="color:var(--accent2);font-weight:700">Log in</a></p>
+</div></section>
+
+<script src="data.js"></script><script src="app.js"></script><script>mount("");
+async function signup(){const n=$('#name').value.trim(),e=$('#email').value.trim().toLowerCase(),p=$('#pw').value,p2=$('#pw2').value;
+ const err=m=>$('#err').textContent=m;
+ if(n.length<3)return err('Choose a player name of at least 3 characters.');
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return err('Enter a valid email address.');
+ if(p.length<8)return err('Password must be at least 8 characters.');
+ if(p!==p2)return err('Passwords do not match.');
+ const accounts=store.get('accounts',{});if(accounts[e])return err('That email already has an account — log in instead.');
+ const salt=Math.random().toString(36).slice(2);accounts[e]={name:n,salt,hash:await hashPw(p,salt),joined:new Date().toISOString().slice(0,10)};
+ store.set('accounts',accounts);store.set('session',{name:n,email:e});addXP(100);
+ toast('🎉 Welcome to NexusPlay, '+n+'! +100 XP');setTimeout(()=>location.href='dashboard.html',800)}
+</script></body></html>

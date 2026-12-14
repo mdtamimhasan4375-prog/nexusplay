@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Community — NexusPlay</title><meta name="description" content="NexusPlay — 2,400+ games, tournaments, community and your library everywhere.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section><div class="wrap"><h2>Player Community</h2><p class="muted" style="margin-bottom:24px">Clips, hot takes and hard-won tips from 18 million players.</p>
+<div class="card" style="padding:24px;margin-bottom:26px"><h3 style="margin-bottom:12px">Share with the community</h3>
+<input id="postTitle" placeholder="Post title" style="width:100%;margin-bottom:10px">
+<textarea id="postBody" rows="3" placeholder="What are you playing, winning or stuck on?" style="width:100%"></textarea>
+<p class="err" id="postErr"></p><button class="btn" onclick="publish()">Publish Post</button></div>
+<div id="feed"></div></div></section>
+
+<script src="data.js"></script><script src="app.js"></script><script>mount("Community");
+function allPosts(){return[...store.get('posts',[]),...POSTS]}
+function render(){const liked=store.get('liked',[]);
+ $('#feed').innerHTML=allPosts().map((p,i)=>`<article class="card" style="padding:24px;margin-bottom:16px">
+ <div class="meta" style="margin:0 0 8px"><b style="color:var(--text)">${p.user}</b><span>${p.time}</span></div>
+ <h3>${p.title}</h3><p class="muted" style="margin:8px 0 14px">${p.body}</p>
+ <div style="display:flex;gap:10px"><button class="btn ghost small" onclick="like(${i})">${liked.includes(i)?'♥':'♡'} ${p.likes+(liked.includes(i)?1:0)}</button>
+ <button class="btn ghost small" onclick="reply(${i})">💬 ${p.replies} replies</button>
+ <button class="btn ghost small" onclick="sharePost('${p.title.replace(/'/g,'')}')">↗ Share</button></div></article>`).join('')}
+function publish(){if(!user()){toast('Log in to post in the community.');setTimeout(()=>location.href='login.html',900);return}
+ const t=$('#postTitle').value.trim(),b=$('#postBody').value.trim();
+ if(t.length<5||b.length<10){$('#postErr').textContent='Give your post a title (5+ characters) and a little more detail (10+).';return}
+ const posts=store.get('posts',[]);posts.unshift({user:user().name,time:'Just now',title:t,body:b,likes:0,replies:0});
+ store.set('posts',posts);$('#postTitle').value='';$('#postBody').value='';$('#postErr').textContent='';addXP(20);
+ toast('✅ Post published to the community. +20 XP');render()}
+function like(i){let l=store.get('liked',[]);l=l.includes(i)?l.filter(x=>x!==i):[...l,i];store.set('liked',l);render()}
+function reply(i){if(!user()){toast('Log in to reply.');setTimeout(()=>location.href='login.html',900);return}toast('💬 Reply box opened — be kind, GG only.')}
+function sharePost(t){if(navigator.share)navigator.share({title:t,url:location.href});else{navigator.clipboard?.writeText(location.href);toast('🔗 Link copied to clipboard')}}
+render();
+</script></body></html>

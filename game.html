@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game — NexusPlay</title><meta name="description" content="NexusPlay — 2,400+ games, tournaments, community and your library everywhere.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section><div class="wrap" id="detail"></div></section>
+<section style="background:var(--bg2)"><div class="wrap"><h2 style="margin-bottom:22px">More like this</h2><div class="grid" id="more"></div></div></section>
+<div class="modal" id="reviewModal"><div class="modalbox"><h3>Write a review</h3>
+<label style="display:block;margin:16px 0 6px;font-weight:650">Your rating</label>
+<select id="rvStars" style="width:100%"><option value="5">★★★★★ — Masterpiece</option><option value="4">★★★★ — Great</option><option value="3">★★★ — Good</option><option value="2">★★ — Mixed</option><option value="1">★ — Poor</option></select>
+<label style="display:block;margin:16px 0 6px;font-weight:650">Review</label>
+<textarea id="rvText" rows="4" style="width:100%" placeholder="What did you love? What should other players know?"></textarea>
+<p class="err" id="rvErr"></p><div style="display:flex;gap:10px;margin-top:14px"><button class="btn" style="flex:1" onclick="submitReview()">Publish Review</button>
+<button class="btn ghost" onclick="document.getElementById('reviewModal').classList.remove('open')">Cancel</button></div></div></div>
+
+<script src="data.js"></script><script src="app.js"></script><script>mount("Store");
+const id=new URLSearchParams(location.search).get('id')||'neon-ronin';
+const g=GAMES.find(x=>x.id===id)||GAMES[0];document.title=g.title+' — NexusPlay';
+const off=g.was?Math.round((1-g.price/g.was)*100):0;const owned=library().includes(g.id);
+const seedReviews=[{u:'ShadowFoxBD',s:5,t:'Instant classic. The core loop is so tight I lost a whole weekend and regret nothing.'},{u:'TurboTania',s:4,t:'Beautiful, polished and generous with content. Minor frame dips in the busiest scenes, otherwise flawless.'},{u:'GhostCircuit',s:5,t:'Bought it on sale, would happily pay full price. The soundtrack alone is worth it.'}];
+function allReviews(){return[...store.get('reviews_'+g.id,[]),...seedReviews]}
+function renderDetail(){$('#detail').innerHTML=`<div class="two"><div>
+<img src="${g.img}" alt="${g.title}" style="border-radius:20px;height:420px;width:100%;object-fit:cover">
+<h2 style="margin-top:30px">About this game</h2><p class="muted">${g.desc} Developed by ${g.dev} and released in ${g.year}, ${g.title} has grown into one of the most-played ${g.genre.toLowerCase()} titles on NexusPlay, with regular free updates, seasonal events and full cloud-save support across ${g.platforms}.</p>
+<p class="muted" style="margin-top:12px">Every purchase includes instant delivery to your NexusPlay library, automatic updates, achievement tracking and a 14-day refund window if you have played under two hours.</p>
+<h2 style="margin-top:34px">Player reviews</h2><div id="reviews">${allReviews().map(r=>`<div class="card" style="padding:18px;margin-bottom:12px"><b>${r.u}</b> <span style="color:#fbbf24">${'★'.repeat(r.s)}${'☆'.repeat(5-r.s)}</span><p class="muted" style="margin-top:6px">${r.t}</p></div>`).join('')}</div>
+<button class="btn ghost" onclick="openReview()">✍ Write a Review</button></div>
+<aside class="card" style="padding:26px;position:sticky;top:90px"><span class="genre">${g.genre}</span><h1 style="font-size:2rem;margin:8px 0">${g.title}</h1>
+<div class="meta"><span>★ ${g.rating} / 5</span><span>👥 ${g.players.toLocaleString()} players</span></div>
+<div class="line"><span class="muted">Developer</span><b>${g.dev}</b></div>
+<div class="line"><span class="muted">Released</span><b>${g.year}</b></div>
+<div class="line"><span class="muted">Platforms</span><b>${g.platforms}</b></div>
+<div class="line"><span class="muted">Cloud saves</span><b>✓ Included</b></div>
+<div class="price-row" style="margin:18px 0">${g.price===0?'<span class="free" style="font-size:1.4rem">Free to Play</span>':`<span class="price" style="font-size:1.7rem">${money(g.price)}</span><span class="was">${money(g.was)}</span><span class="off">-${off}%</span>`}</div>
+${owned?'<a class="btn cyan" style="width:100%;text-align:center" href="library.html">▶ Play from Library</a>':g.price===0?`<button class="btn cyan" style="width:100%" onclick="claimFree('${g.id}')">▶ Claim Free Game</button>`:`<button class="btn" style="width:100%" onclick="addCart('${g.id}')">Add to Cart</button><a class="btn ghost" style="width:100%;text-align:center;margin-top:10px" href="cart.html">Buy Now → Checkout</a>`}
+<button class="btn ghost" style="width:100%;margin-top:10px" onclick="toggleWish('${g.id}',this)">♥ Add to Wishlist</button>
+<p class="muted" style="font-size:.86rem;margin-top:14px">Instant delivery · 14-day refunds · Secure checkout</p></aside></div>`}
+renderDetail();
+$('#more').innerHTML=GAMES.filter(x=>x.genre===g.genre&&x.id!==g.id).concat(GAMES.filter(x=>x.genre!==g.genre)).slice(0,4).map(gameCard).join('');
+function openReview(){if(!user()){toast('Log in to write a review.');setTimeout(()=>location.href='login.html',800);return}$('#reviewModal').classList.add('open')}
+function submitReview(){const t=$('#rvText').value.trim();if(t.length<10){$('#rvErr').textContent='Please write at least 10 characters.';return}
+ const list=store.get('reviews_'+g.id,[]);list.unshift({u:user().name,s:+$('#rvStars').value,t});store.set('reviews_'+g.id,list);
+ $('#reviewModal').classList.remove('open');addXP(25);toast('✅ Review published. +25 XP');renderDetail()}
+</script></body></html>

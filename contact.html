@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact — NexusPlay</title><meta name="description" content="NexusPlay — 2,400+ games, tournaments, community and your library everywhere.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section><div class="wrap"><h2>Contact & Support</h2><p class="muted" style="margin-bottom:26px">Real humans, 24/7. Average first reply: 38 minutes.</p>
+<div class="two"><div class="card" style="padding:28px"><h3>Send us a message</h3>
+<label style="display:block;font-weight:650;margin:16px 0 6px">Your name</label><input id="cName" style="width:100%" placeholder="Full name">
+<label style="display:block;font-weight:650;margin:16px 0 6px">Email</label><input id="cEmail" type="email" style="width:100%" placeholder="you@example.com">
+<label style="display:block;font-weight:650;margin:16px 0 6px">Topic</label>
+<select id="cTopic" style="width:100%"><option>Account & login</option><option>Purchases & refunds</option><option>Tournaments</option><option>Technical issue</option><option>Report a player</option></select>
+<label style="display:block;font-weight:650;margin:16px 0 6px">Message</label><textarea id="cMsg" rows="5" style="width:100%" placeholder="How can we help?"></textarea>
+<p class="err" id="cErr"></p><button class="btn" style="width:100%;padding:14px" onclick="sendMsg()">Send Message</button></div>
+<aside>
+<article class="card" style="padding:24px;margin-bottom:16px"><h3>📧 Email</h3><p class="muted">support@nexusplay.gg<br>tournaments@nexusplay.gg</p></article>
+<article class="card" style="padding:24px;margin-bottom:16px"><h3>💬 Live chat</h3><p class="muted">In-app chat, 24/7 in English, Bengali, Spanish and Japanese.</p><button class="btn ghost small" style="margin-top:10px" onclick="toast('💬 Connecting you to a support agent…')">Start Live Chat</button></article>
+<article class="card" style="padding:24px"><h3>🏢 Headquarters</h3><p class="muted">NexusPlay Interactive<br>Level 9, Gulshan Avenue<br>Dhaka 1212, Bangladesh</p></article></aside></div>
+</div></section>
+
+<script src="data.js"></script><script src="app.js"></script><script>mount("");
+function sendMsg(){const n=$('#cName').value.trim(),e=$('#cEmail').value.trim(),m=$('#cMsg').value.trim();
+ if(n.length<2||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)||m.length<10){$('#cErr').textContent='Please add your name, a valid email and a message of 10+ characters.';return}
+ const msgs=store.get('support',[]);msgs.unshift({n,e,topic:$('#cTopic').value,m,date:new Date().toISOString()});store.set('support',msgs);
+ $('#cErr').textContent='';toast('✅ Message sent — ticket #NP-'+(48210+msgs.length)+'. We reply within a day.');
+ ['cName','cEmail','cMsg'].forEach(id=>$('#'+id).value='')}
+</script></body></html>

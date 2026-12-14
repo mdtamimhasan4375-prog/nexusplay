@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cart & Checkout — NexusPlay</title><meta name="description" content="NexusPlay — 2,400+ games, tournaments, community and your library everywhere.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section><div class="wrap"><h2>Your Cart</h2><p class="muted" style="margin-bottom:26px">Games are delivered instantly to your library after checkout.</p>
+<div class="two"><div id="items"></div>
+<aside class="card" style="padding:26px"><h3>Order summary</h3><div id="summary" style="margin-top:14px"></div>
+<div style="display:flex;gap:8px;margin:16px 0"><input id="promo" placeholder="Promo code (try NEXUS10)" style="flex:1"><button class="btn ghost" onclick="applyPromo()">Apply</button></div>
+<label style="font-weight:650;display:block;margin-bottom:6px">Payment method</label>
+<select id="pay" style="width:100%"><option>Card</option><option>bKash</option><option>Nagad</option><option>NexusPlay Wallet</option></select>
+<button class="btn" style="width:100%;margin-top:18px;padding:15px" onclick="checkout()">Complete Purchase</button>
+<p class="muted" style="font-size:.86rem;margin-top:12px">Secure checkout · 14-day refund window · Instant library delivery</p></aside></div>
+</div></section>
+<div class="modal" id="doneModal"><div class="modalbox center"><div style="font-size:3.4rem">🎉</div><h3 style="margin:10px 0">Order complete!</h3>
+<p class="muted" id="doneText"></p><a class="btn" href="library.html" style="margin-top:20px">Go to My Library</a></div></div>
+
+<script src="data.js"></script><script src="app.js"></script><script>mount("Store");
+let discount=0;
+function renderCart(){const items=cart().map(id=>GAMES.find(g=>g.id===id)).filter(Boolean);
+ $('#items').innerHTML=items.length?items.map(g=>`<div class="card" style="display:flex;gap:16px;padding:14px;margin-bottom:14px;align-items:center">
+ <img src="${g.img}" style="width:110px;height:72px;object-fit:cover;border-radius:10px" alt="">
+ <div style="flex:1"><b>${g.title}</b><p class="muted" style="font-size:.9rem">${g.genre} · ${g.platforms}</p></div>
+ <b>${money(g.price)}</b><button class="wish" onclick="removeItem('${g.id}')" aria-label="Remove">✕</button></div>`).join('')
+ :`<div class="card center" style="padding:50px"><div style="font-size:2.6rem">🛒</div><h3 style="margin:10px 0">Your cart is empty</h3><p class="muted">The Winter Sale is on — up to 50% off.</p><a class="btn" href="store.html" style="margin-top:16px">Browse Games</a></div>`;
+ const sub=items.reduce((a,g)=>a+g.price,0),disc=sub*discount,total=sub-disc;
+ $('#summary').innerHTML=`<div class="line"><span class="muted">Subtotal (${items.length} games)</span><b>${money(sub)}</b></div>
+ ${disc?`<div class="line"><span class="muted">Promo NEXUS10</span><b style="color:var(--green)">-${money(disc)}</b></div>`:''}
+ <div class="line"><span class="muted">Taxes & fees</span><b>Included</b></div>
+ <div class="line" style="font-size:1.15rem"><span>Total</span><b>${money(total)}</b></div>`}
+function removeItem(id){store.set('cart',cart().filter(x=>x!==id));updateBadges();renderCart();toast('Removed from cart')}
+function applyPromo(){if($('#promo').value.trim().toUpperCase()==='NEXUS10'){discount=.10;toast('✅ NEXUS10 applied — 10% off')}else{discount=0;toast('That code is not valid. Try NEXUS10.')}renderCart()}
+function checkout(){const items=cart();if(!items.length){toast('Your cart is empty — add a game first.');return}
+ if(!user()){toast('Log in or create a free account to check out.');setTimeout(()=>location.href='login.html',900);return}
+ const lib=library();items.forEach(id=>{if(!lib.includes(id))lib.push(id)});store.set('library',lib);
+ const orders=store.get('orders',[]);orders.unshift({date:new Date().toISOString().slice(0,10),items:items.map(id=>GAMES.find(g=>g.id===id).title),total:items.reduce((a,id)=>a+GAMES.find(g=>g.id===id).price,0)*(1-discount),pay:$('#pay').value});
+ store.set('orders',orders);store.set('cart',[]);updateBadges();addXP(100*items.length);
+ $('#doneText').textContent=items.length+' game(s) added to your library via '+$('#pay').value+'. Receipt saved to your account. +'+(100*items.length)+' XP';
+ $('#doneModal').classList.add('open');renderCart()}
+renderCart();
+</script></body></html>

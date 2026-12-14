@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leaderboard — NexusPlay</title><meta name="description" content="NexusPlay — 2,400+ games, tournaments, community and your library everywhere.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section><div class="wrap"><h2>🏅 Global Leaderboard</h2><p class="muted" style="margin-bottom:26px">Season 9 standings across all ranked titles. XP is earned by playing, winning and completing achievements.</p>
+<div id="podium" class="grid" style="margin-bottom:26px"></div>
+<table><thead><tr><th>Rank</th><th>Player</th><th>Level</th><th>XP</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+<div class="card" style="padding:22px;margin-top:22px" id="youRow"></div>
+</div></section>
+
+<script src="data.js"></script><script src="app.js"></script><script>mount("Leaderboard");
+const medals=['🥇','🥈','🥉'];
+$('#podium').innerHTML=LEADERS.slice(0,3).map(([n,xp,lv],i)=>`<article class="card center" style="padding:28px">
+<div style="font-size:2.6rem">${medals[i]}</div><h3>${n}</h3><p class="muted">Level ${lv}</p><b style="font-size:1.4rem">${xp.toLocaleString()} XP</b></article>`).join('');
+function renderRows(){const following=store.get('following',[]);
+ $('#rows').innerHTML=LEADERS.map(([n,xp,lv],i)=>`<tr><td class="rank">#${i+1}</td><td><b>${n}</b></td><td>Lv ${lv}</td><td>${xp.toLocaleString()}</td>
+ <td><button class="btn ghost small" onclick="follow('${n}')">${following.includes(n)?'✓ Following':'Follow'}</button></td></tr>`).join('');
+ const xp=store.get('xp',1250),u=user();
+ $('#youRow').innerHTML=u?`<b>Your standing:</b> ${u.name} · Level ${Math.floor(xp/1000)+1} · ${xp.toLocaleString()} XP — earn XP by playing games, entering tournaments and writing reviews. <a href="arcade.html" style="color:var(--accent2);font-weight:700">Earn XP in the Arcade →</a>`
+ :`<b>Your standing:</b> <a href="signup.html" style="color:var(--accent2);font-weight:700">Create a free account</a> to join the ladder and track your XP.`}
+function follow(n){let f=store.get('following',[]);f=f.includes(n)?f.filter(x=>x!==n):[...f,n];store.set('following',f);
+ toast(f.includes(n)?'Following '+n:'Unfollowed '+n);renderRows()}
+renderRows();
+</script></body></html>

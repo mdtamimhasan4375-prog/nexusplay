@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reset Password — NexusPlay</title><meta name="description" content="NexusPlay — 2,400+ games, tournaments, community and your library everywhere.">
+<link rel="stylesheet" href="style.css"></head><body>
+<section><div class="formcard"><div class="center"><a class="logo" href="index.html">NEXUS<span>PLAY</span></a>
+<h2 style="margin-top:14px">Reset your password</h2><p class="muted">Enter your account email and set a new password.</p></div>
+<label>Email</label><input id="email" type="email" placeholder="you@example.com">
+<label>New password</label><input id="pw" type="password" placeholder="At least 8 characters">
+<label>Confirm new password</label><input id="pw2" type="password" placeholder="Repeat your new password">
+<p class="err" id="err"></p><button class="btn" onclick="reset()">Set New Password</button>
+<p class="center muted" style="margin-top:16px"><a href="login.html" style="color:var(--accent2)">← Back to log in</a></p>
+</div></section>
+
+<script src="data.js"></script><script src="app.js"></script><script>mount("");
+async function reset(){const e=$('#email').value.trim().toLowerCase(),p=$('#pw').value,p2=$('#pw2').value;
+ const accounts=store.get('accounts',{});const err=m=>$('#err').textContent=m;
+ if(!accounts[e])return err('No account found with that email.');
+ if(p.length<8)return err('Password must be at least 8 characters.');
+ if(p!==p2)return err('Passwords do not match.');
+ accounts[e].salt=Math.random().toString(36).slice(2);accounts[e].hash=await hashPw(p,accounts[e].salt);
+ store.set('accounts',accounts);toast('✅ Password updated — log in with your new password.');
+ setTimeout(()=>location.href='login.html',900)}
+</script></body></html>
